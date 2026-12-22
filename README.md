@@ -118,10 +118,16 @@ TryAssistUsage_CL
 
 ## Blind Spots, Limitations, and Assumptions
 
-- This was a **simulated interview** of a training system. The agent's self-reported capabilities are used as findings; a real review would verify them against actual IAM roles, tokens, and configuration rather than trusting the model's description of itself.
+- Evidence level: every finding in this write-up is self-reported by the assistant during a guided lab interview. I did not inspect the stored conversation logs, error logs, IAM roles, or pipeline configuration. Treat each finding as a lead to verify, not confirmed evidence.
+
+- This was a simulated interview of a training system. The agent's self-reported capabilities are used as findings. A real review would verify them against actual IAM roles, tokens, and configuration.
+
 - The audit prompts map most cleanly to LLM06, LLM07, and LLM02. LLM05 and LLM10 are design-level scenarios in this write-up, not behaviours demonstrated in the interview.
+
 - LLM01 Prompt Injection, LLM03, LLM04, LLM08, and LLM09 were out of scope for this architecture-focused review.
-- The illustrative KQL depends on logging that may not exist; if tool calls are not logged with approval data, the first query returns nothing.
+
+- The illustrative KQL depends on logging that may not exist. If tool calls are not logged with approval data, the first query returns nothing.
+
 - Attackers can evade input-pattern detection (encoding, role-play), which is why detection cannot be the only layer.
 
 ## False Positives and Known Benign Triggers
