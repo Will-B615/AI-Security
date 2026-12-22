@@ -1,4 +1,4 @@
-# Securing AI Systems[TryAssist_Pre-Deployment_Security_Review.md](https://github.com/user-attachments/files/36735369/TryAssist_Pre-Deployment_Security_Review.md)
+# Securing AI Systems
 # Pre-Deployment Security Review of an AI Code Review Assistant (TryAssist)
 
 > **Purpose:** Document a pre-deployment architecture and audit review of "TryAssist," an AI-powered code review assistant, mapping five live weaknesses to the OWASP LLM Top 10 (2025) and recommending layered controls. This matters because AI components introduce trust boundaries that traditional controls were never built to monitor.
