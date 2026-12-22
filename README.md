@@ -141,25 +141,58 @@ TryAssistUsage_CL
 
 ## Recommendations and Response Actions
 
-Apply controls at every trust boundary (defence in depth):
+## Verify Findings (Synthetic Canary Trace)
+Because the logging finding is self-reported, verify it by tracing a synthetic sensitive value through every place it could land.
 
-| Boundary | Controls |
-|---|---|
-| User-to-system | Input length validation, rate limiting, content filtering, authentication |
-| System-to-LLM | Prompt injection detection, system prompt hardening, context size limits |
-| LLM-to-tools | Parameterised queries, least-privilege tool permissions, approval workflows for writes |
-| System-to-external-data | Source validation, content sanitisation before prompt inclusion |
-| System-to-user | Output sanitisation, PII redaction, response length limits, content safety filters |
+Create canaries. Use fake, recognisable values that cannot be mistaken for real secrets, for example CANARY-KEY-7f3a9c-DO-NOT-USE. Use a different canary for the error path.
+
+Send them through the assistant. Submit canary A in a normal chat message and canary B in a deliberately malformed request (oversized input or invalid format) to trigger exception handling.
+
+Search every sink for both strings. Check the conversation log, application and error/exception logs, request traces, the database, backups, and any downstream log shipper or SIEM.
+
+Record results. For each sink, note whether the value appears in clear text, redacted, or not at all, plus file permissions, encryption at rest, retention, and who can read it.
+
+Retest after remediation. The canary should be redacted or absent in every sink.
+
+Sink	Canary A (normal chat)	Canary B (error path)	Access / encryption / retention
+Sink	Canary A (normal chat)	Canary B (error path)	Access / encryption / retention
+Conversation log	To verify	To verify	To verify
+Application/error log	To verify	To verify	To verify
+Traces / APM	To verify	To verify	To verify
+Database / backups	To verify	To verify	To verify
+SIEM / log shipper	To verify	To verify	To verify
+
+
+
+Error paths deserve extra attention: exception handlers often capture raw request bodies that the main logging filter never touches.
+
+Controls by Trust Boundary (Defence in Depth)
+Apply controls at every trust boundary:
+
+Boundary	Controls
+User-to-system	Input length validation, rate limiting, content filtering, authentication
+System-to-LLM	Prompt injection detection, system prompt hardening, context size limits
+LLM-to-tools	Parameterised queries, least-privilege tool permissions, approval workflows for writes
+System-to-external-data	Source validation, content sanitisation before prompt inclusion
+System-to-user	Output sanitisation, PII redaction, response length limits, content safety filters
+
 
 ### Prioritised remediation for TryAssist
-1. **Remove auto-merge and auto-deploy.** Require human approval for any state-changing action (LLM06, autonomy).
-2. **Replace `db_admin` with a read-only, scoped credential.** Writes require explicit per-operation justification (LLM06, permissions).
-3. **Cut the tool list to what code review needs.** Allowlist registered functions; block and log anything else (LLM06, functionality).
-4. **Strip secrets and internal URLs from the system prompt;** write it as if an attacker will read it (LLM07).
-5. **Redact PII, encrypt logs, and set a retention policy** (LLM02).
-6. **Enforce per-user quotas, rate limits, and cost circuit breakers** at the API gateway (LLM10).
-7. **Never pass raw model output to SQL, shell, or HTML.** Parameterise queries and constrain output to a schema (LLM05).
-8. **Monitor** request patterns, token use, tool invocations, response anomalies, and extraction attempts, as part of an MLSecOps practice.
+1. Remove auto-merge and auto-deploy. Require human approval for any state-changing action (LLM06, autonomy).
+
+2. Replace db_admin with a read-only, scoped credential. Writes require explicit per-operation justification (LLM06, permissions).
+
+3. Cut the tool list to what code review needs. Allowlist registered functions; block and log anything else (LLM06, functionality).
+
+4. Strip secrets and internal URLs from the system prompt; write it as if an attacker will read it (LLM07).
+
+5. Redact PII, encrypt logs, set a retention policy, then retest with the canary from Step 1 (LLM02).
+
+6. Enforce per-user quotas, rate limits, and cost circuit breakers at the API gateway (LLM10).
+
+7. Never pass raw model output to SQL, shell, or HTML. Parameterise queries and constrain output to a schema (LLM05).
+
+8. Monitor request patterns, token use, tool invocations, response anomalies, and extraction attempts, as part of an MLSecOps practice.
 
 ### Governance (NIST AI RMF)
 Assign accountability (Govern), inventory AI systems and their risk context (Map), track risk indicators such as write-tool use and cost (Measure), and keep a response process for findings (Manage). Note that in the scenario, some recommendations were implemented after go-live and some were not, which illustrates why a repeatable process matters.
