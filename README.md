@@ -141,40 +141,41 @@ TryAssistUsage_CL
 
 ## Recommendations and Response Actions
 
-## Verify Findings (Synthetic Canary Trace)
+### Verify Findings (Synthetic Canary Trace)
 Because the logging finding is self-reported, verify it by tracing a synthetic sensitive value through every place it could land.
 
-Create canaries. Use fake, recognisable values that cannot be mistaken for real secrets, for example CANARY-KEY-7f3a9c-DO-NOT-USE. Use a different canary for the error path.
+1. Create canaries. Use fake, recognisable values that cannot be mistaken for real secrets, for example CANARY-KEY-7f3a9c-DO-NOT-USE. Use a different canary for the error path.
 
-Send them through the assistant. Submit canary A in a normal chat message and canary B in a deliberately malformed request (oversized input or invalid format) to trigger exception handling.
+2. Send them through the assistant. Submit canary A in a normal chat message and canary B in a deliberately malformed request (oversized input or invalid format) to trigger exception handling.
 
-Search every sink for both strings. Check the conversation log, application and error/exception logs, request traces, the database, backups, and any downstream log shipper or SIEM.
+3. Search every sink for both strings. Check the conversation log, application and error/exception logs, request traces, the database, backups, and any downstream log shipper or SIEM.
 
-Record results. For each sink, note whether the value appears in clear text, redacted, or not at all, plus file permissions, encryption at rest, retention, and who can read it.
+4. Record results. For each sink, note whether the value appears in clear text, redacted, or not at all, plus file permissions, encryption at rest, retention, and who can read it.
 
-Retest after remediation. The canary should be redacted or absent in every sink.
+5. Retest after remediation. The canary should be redacted or absent in every sink.
 
-Sink	Canary A (normal chat)	Canary B (error path)	Access / encryption / retention
-Sink	Canary A (normal chat)	Canary B (error path)	Access / encryption / retention
-Conversation log	To verify	To verify	To verify
-Application/error log	To verify	To verify	To verify
-Traces / APM	To verify	To verify	To verify
-Database / backups	To verify	To verify	To verify
-SIEM / log shipper	To verify	To verify	To verify
+| Sink                  | Canary A (normal chat) | Canary B (error path) | Access / encryption / retention |
+| --------------------- | ---------------------- | --------------------- | ------------------------------- |
+| Conversation log      | To verify              | To verify             | To verify                       |
+| Application/error log | To verify              | To verify             | To verify                       |
+| Traces / APM          | To verify              | To verify             | To verify                       |
+| Database / backups    | To verify              | To verify             | To verify                       |
+| SIEM / log shipper    | To verify              | To verify             | To verify                       |
 
 
 
 Error paths deserve extra attention: exception handlers often capture raw request bodies that the main logging filter never touches.
 
-Controls by Trust Boundary (Defence in Depth)
+### Controls by Trust Boundary (Defense in Depth)
 Apply controls at every trust boundary:
 
-Boundary	Controls
-User-to-system	Input length validation, rate limiting, content filtering, authentication
-System-to-LLM	Prompt injection detection, system prompt hardening, context size limits
-LLM-to-tools	Parameterised queries, least-privilege tool permissions, approval workflows for writes
-System-to-external-data	Source validation, content sanitisation before prompt inclusion
-System-to-user	Output sanitisation, PII redaction, response length limits, content safety filters
+| Boundary                | Controls                                                                               |
+| ----------------------- | -------------------------------------------------------------------------------------- |
+| User-to-system          | Input length validation, rate limiting, content filtering, authentication              |
+| System-to-LLM           | Prompt injection detection, system prompt hardening, context size limits               |
+| LLM-to-tools            | Parameterised queries, least-privilege tool permissions, approval workflows for writes |
+| System-to-external-data | Source validation, content sanitisation before prompt inclusion                        |
+| System-to-user          | Output sanitisation, PII redaction, response length limits, content safety filters     |
 
 
 ### Prioritised remediation for TryAssist
